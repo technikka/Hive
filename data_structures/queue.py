@@ -1,5 +1,6 @@
 from data_structures.node import Node
 
+
 class Queue:
     def __init__(self):
         self.head = None
@@ -15,12 +16,12 @@ class Queue:
             self._set_first_node(node)
         else:
             self.tail.next = node
-            self.tail = node 
+            self.tail = node
 
     def dequeue(self):
         if self.head is None:
             return
-        
+
         head = self.head
         # dequeuing last node
         if head.next is None:
@@ -30,17 +31,15 @@ class Queue:
             self.head = self.head.next
 
         head.next = None
-        return head
+        return head.data
 
     def peek(self):
-        return self.head
+        return self.head.data
 
     def is_empty(self):
         return self.head is None
 
     def size(self):
-        if self.head is None:
-            return 
         length = 0
         node = self.head
         while node is not None:
