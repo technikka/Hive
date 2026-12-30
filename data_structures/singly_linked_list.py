@@ -73,8 +73,7 @@ class SinglyLinkedList:
         head.next = None
         return head.data
 
-    def remove_item(self, item_to_remove):
-        node = self.search(item_to_remove)
+    def remove_node(self, node):
         if node is None:
             return
         if self.head is node:
@@ -83,9 +82,16 @@ class SinglyLinkedList:
                 self.tail = None
         else:
             previous = self.head
-            while previous.next is not node:
+            while previous is not None and previous.next is not node:
                 previous = previous.next
-            self.remove_node_after(previous)
+            if previous is not None:
+                self.remove_node_after(previous)
+
+    def remove_item(self, item_to_remove):
+        node = self.search(item_to_remove)
+        if node is None:
+            return
+        self.remove_node(node)
 
     def size(self):
         length = 0
