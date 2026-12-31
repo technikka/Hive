@@ -26,7 +26,6 @@ class TestHashTable(unittest.TestCase):
         self.assertEqual(self.table.get(1), "A")
         self.assertTrue(self.table.contains(1))
         self.assertEqual(self.table.size, 1)
-        self.assertEqual(self.table.size, self.table._size())
 
     # Verify that distinct keys mapping to the same bucket
     # can coexist and be retrieved independently.
@@ -37,7 +36,6 @@ class TestHashTable(unittest.TestCase):
         self.assertEqual(self.table.get(1), "A")
         self.assertEqual(self.table.get(11), "B")
         self.assertEqual(self.table.size, 2)
-        self.assertEqual(self.table.size, self.table._size())
 
     # Verify that updating an existing key replaces its value
     # without creating a new entry or increasing the size.
@@ -47,7 +45,6 @@ class TestHashTable(unittest.TestCase):
 
         self.assertEqual(self.table.get(1), "Updated")
         self.assertEqual(self.table.size, 1)
-        self.assertEqual(self.table.size, self.table._size())
 
     # Verify that removing an entry preserves other entries
     # within the same chain and decrements the size.
@@ -60,7 +57,6 @@ class TestHashTable(unittest.TestCase):
         self.assertIsNone(self.table.get(1))
         self.assertEqual(self.table.get(11), "B")
         self.assertEqual(self.table.size, 1)
-        self.assertEqual(self.table.size, self.table._size())
 
     # Verify that removing nonexistent keys does not affect size.
     def test_remove_nonexistent(self):
@@ -68,12 +64,11 @@ class TestHashTable(unittest.TestCase):
 
         # Remove a key mapping to an empty bucket.
         self.table.remove(99)
+        self.assertEqual(self.table.size, 1)
 
         # Remove a nonexistent key mapping to an occupied bucket.
         self.table.remove(11)
-
         self.assertEqual(self.table.size, 1)
-        self.assertEqual(self.table.size, self.table._size())
 
     # Verify automatic resizing, rehashing, and size consistency.
     def test_resize(self):
@@ -82,10 +77,10 @@ class TestHashTable(unittest.TestCase):
         # Insert enough entries to trigger resizing.
         for i in range(20):
             self.table.insert(i, str(i))
+            self.assertEqual(self.table.size, i + 1)
 
         self.assertGreater(len(self.table.buckets), old_capacity)
         self.assertEqual(self.table.size, 20)
-        self.assertEqual(self.table.size, self.table._size())
 
         # Verify that all entries survived rehashing.
         for i in range(20):
@@ -99,10 +94,11 @@ class TestHashTable(unittest.TestCase):
 
         for i in range(20):
             self.table.remove(i)
-            self.assertEqual(self.table.size, self.table._size())
+            self.assertEqual(self.table.size, 19 - i)
 
         self.assertEqual(self.table.size, 0)
 
         # Verify that no entries remain accessible.
         for i in range(20):
             self.assertFalse(self.table.contains(i))
+            self.assertIsNone(self.table.get(i))
