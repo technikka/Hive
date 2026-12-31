@@ -15,9 +15,9 @@ class Hive:
             bee = Bee(self)
             self.bees.append(bee)
 
-    def update_bees(self):
+    def update_bees(self, world_minutes):
         for bee in self.bees:
-            bee.update()
+            bee.update(world_minutes)
 
     def retrieve_task(self):
         return self.tasks.dequeue()
@@ -25,9 +25,9 @@ class Hive:
     def has_available_tasks(self):
         return not self.tasks.is_empty()
 
-    def update(self, ticks):
+    def update(self, ticks, world_minutes):
         self.generate_tasks(ticks)
-        self.update_bees()
+        self.update_bees(world_minutes)
 
     def generate_tasks(self, ticks):
         if (ticks % 2) == 0:
